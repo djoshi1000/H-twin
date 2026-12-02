@@ -1,0 +1,6 @@
+geopandas>=1.0,<2
+rasterio>=1.4,<2
+numpy>=1.26,<3
+Pillow>=10,<13
+laspy[lazrs,laszip]>=2.5,<3
+pytest>=8,<10

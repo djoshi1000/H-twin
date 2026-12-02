@@ -1,0 +1,23 @@
+# H-twin scene update ignores
+.venv*/
+.env
+.env.*
+__pycache__/
+*/code_backup*/
+houston/app_settings.json
+houston/app_jobs/
+houston/web/data/
+houston/pilot_output/
+houston/analysis_output/
+houston/hgac_input/
+houston/public_context_output/
+houston/segmentation_output/
+houston/tile_catalog/
+*.laz
+*.las
+*.tif
+*.tiff
+*.sid
+*.shp
+*.gpkg
+*.gdb/

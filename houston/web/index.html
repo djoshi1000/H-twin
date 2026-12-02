@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H-twin · H-GAC GIS viewer</title><link rel="stylesheet" href="style.css"><script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script></head><body><main id="viewport"></main><aside class="viewer-panel"><details id="viewer-legend"><summary>H-twin · Legend &amp; controls</summary><div class="legend-body"><span class="tag">H-GAC • GEOSPATIAL PILOT</span><h1>H-twin</h1><p id="description">Loading your city data…</p><div id="layers"></div><label>Point colors <select id="point-colors"><option value="aerial">Aerial RGB</option><option value="classification">Classification</option></select></label><label style="display:block">Point radius: <span id="point-radius-value">2.0 px</span><input id="point-radius" type="range" min="0.5" max="10" step="0.5" value="2" style="display:block;width:100%"></label><button id="home">Reset view</button><p class="help">Drag to orbit · right-drag to pan · scroll to zoom.<br>Click a building to inspect it.</p><output id="selection">Select a building</output><p id="status" role="status"></p><details><summary>Data notes</summary><div id="notes"></div></details></div></details></aside><script type="module">
+// HGAC_VIEWER_STARTUP_ERRORS
+window.addEventListener('keydown',event=>{if(event.key==='Escape')window.parent.postMessage({type:'exit-scene-expanded'},location.origin);});
+import('./viewer.js').catch(error=>{
+ document.getElementById('description').textContent='3D viewer failed to start';
+ document.getElementById('status').textContent=error.name+': '+error.message;
+ console.error('H-GAC viewer startup:',error);
+});
+</script></body></html>

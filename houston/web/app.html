@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H-twin · Area analysis</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="vendor/leaflet-draw/leaflet.draw.css"><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="/scene_options.css">
+</head><body>
+<header><div><span>H-twin · H-GAC LOCAL GEOSPATIAL WORKSPACE</span><h1>Select an area. Explore its terrain.</h1></div></header>
+<main><section class="workspace"><div class="map-title"><strong>1 · Draw a rectangle or polygon</strong><span id="area-label">Houston · longitude −95.362975, latitude 29.7525894</span></div><div class="tile-tools"><label class="check"><input id="show-tiles" type="checkbox" checked>Show LiDAR tile outlines</label><button id="reload-tiles" class="secondary">Reload visible tiles</button><button id="zoom-tiles" class="secondary">Zoom to tile coverage</button><span id="tile-status">Loading tile index…</span></div><div class="tile-tools"><label><input type="radio" name="selection-mode" value="draw" checked>Draw polygon / rectangle</label><label><input type="radio" name="selection-mode" value="tile">Select tiles (click to add/remove, maximum 4)</label></div><div id="map"></div>
+<div class="actions"><button id="process" disabled>Process selected area</button><button id="retry-area" class="secondary" disabled hidden>Retry saved area</button><button id="clear" class="secondary">Clear selection</button><span id="progress" role="status">Draw an area using the map toolbar.</span></div>
+<section id="scene-panel"><div class="scene-toolbar"><div class="map-title"><strong>2 · 3D scene</strong><span>Orbit, pan, inspect buildings and change point radius</span></div><button id="expand-scene" type="button" class="secondary" aria-pressed="false">Full page view</button></div>
+<div id="empty-scene">Your processed scene will appear here.</div><iframe id="scene" title="Processed 3D scene" hidden></iframe>
+<section id="houston-scene-options" aria-label="Scene options">
+  <label class="check"><input id="show-flood-panel" type="checkbox" checked> Show flood dashboard</label>
+  <details>
+    <summary>Layer symbology</summary>
+    <label>Layer <select id="scene-style-layer"></select></label>
+    <label>Color <input id="scene-style-color" type="color"></label>
+    <label>Opacity (%) <input id="scene-style-opacity" type="number" min="0" max="100" step="1" required></label>
+    <label>Point size (px) <input id="scene-style-size" type="number" min="1" max="64" step="1" required></label>
+    <label>Point symbol <select id="scene-style-symbol">
+      <option value="circle">Circle</option><option value="bus">Bus</option>
+      <option value="tree">Tree</option><option value="rail">Rail</option>
+      <option value="water">Water</option><option value="park">Park</option>
+      <option value="building">Building</option>
+    </select></label>
+    <div class="actions">
+      <button id="apply-scene-style" type="button">Apply style</button>
+      <button id="reset-scene-style" type="button" class="secondary">Reset layer</button>
+      <button id="export-scene-styles" type="button" class="secondary">Export styles</button>
+    </div>
+    <label>Import styles (JSON) <input id="import-scene-styles" type="file" accept=".json,application/json"></label>
+    <p id="scene-style-status" role="status"></p>
+  </details>
+  <details id="scene-simulation" hidden>
+    <summary>ArcGIS Pro rainfall simulation</summary>
+    <p>Run the rainfall scenario in ArcGIS Pro Advanced. Export Water Depth and Water Absolute Height as TIFFs in meters with the same time steps and a vertical datum matching the scene.</p>
+    <div class="actions">
+      <button id="download-simulation-aoi" type="button" class="secondary">Download processed area</button>
+      <a id="simulation-dtm" href="#" download>Download scene DTM</a>
+    </div>
+    <label>Water Depth TIFFs <input id="simulation-depth" type="file" accept=".tif,.tiff" multiple></label>
+    <label>Water Absolute Height TIFFs <input id="simulation-height" type="file" accept=".tif,.tiff" multiple></label>
+    <div class="actions">
+      <label>Simulation time <select id="simulation-time" disabled></select></label>
+      <label class="check"><input id="show-water" type="checkbox" checked> Show water in 3D</label>
+      <button id="reload-simulation-frame" type="button" class="secondary">Reload frame</button>
+      <button id="clear-simulation" type="button" class="secondary">Clear simulation</button>
+    </div>
+    <p id="simulation-status" role="status"></p>
+  </details>
+</section>
+</section>
+<details id="flood-panel" open><summary>Flood intelligence dashboard</summary><p>Connect the running H-GAC flood application. This embedded view has its own area and scenario controls; selections do not automatically synchronize with the 3D scene.</p><label>Flood dashboard address<input id="flood-url" type="url" value="http://127.0.0.1:8765" style="width:100%"></label><div class="actions"><button id="load-flood" type="button">Load flood dashboard</button><a id="open-flood" target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8765">Open in new tab</a><button id="unload-flood" type="button" class="secondary">Close embedded view</button></div><p id="flood-status" role="status">Start the flood app in a separate terminal, then load its dashboard here.</p><iframe id="flood-dashboard" title="H-GAC Regional Flood Intelligence" hidden referrerpolicy="no-referrer" style="width:100%;height:760px;border:1px solid #ccc"></iframe></details>
+</section><aside>
+<details open><summary>Data and processing settings</summary><p>The local Python service reads your drives. ArcGIS Pro handles SID imagery and vector clips.</p><details class="setting-group"><summary>Input data paths</summary><div id="paths"></div></details><details class="setting-group"><summary>LiDAR, terrain and point display</summary>
+<div class="pair"><label>LiDAR vertical unit<select id="vertical-unit"><option value="m">Meters</option><option value="ft">Feet</option><option value="us_survey_ft">US survey feet</option></select></label><label>Raster resolution (m)<input id="resolution" type="number" value="1" min="0.25" max="10" step="0.25"></label></div>
+<label class="check"><input id="all-crop-points" type="checkbox" checked>Retain all accepted points in selected area</label><label>Point-cloud display<select id="display-points"><option value="0">All retained points (full density)</option><option value="5000000">Up to 5 million points</option><option value="2000000">Up to 2 million points</option><option value="500000">Up to 500,000 points</option></select></label><p>Full density can require substantial RAM/GPU memory. Area limits still apply. The exported RGB LAZ retains all accepted crop points regardless of the display setting.</p><label>Accepted-point limit (millions)<input id="point-limit" type="number" value="10" min="0.1" max="50" step="1"></label><label>Profile spacing (m)<input id="profile-spacing" type="number" value="5" min="0.5" max="100" step="0.5"></label>
+</details><details class="setting-group"><summary>Building footprints and heights</summary><label>Building footprint source<select id="building-source"><option value="hgac_first">H-GAC first; Overture if no local AOI footprints</option><option value="hgac_only">H-GAC only</option><option value="overture_only">Overture only</option></select></label>
+<label>H-GAC height field<input id="height-field" placeholder="Blank: infer HEIGHT_M / HEIGHT_FT; otherwise DSM−DTM"></label>
+<div class="pair"><label>Source height unit<select id="height-unit"><option value="m">Meters</option><option value="ft">Feet</option><option value="us_survey_ft">US survey feet</option></select></label><label>Height meaning<select id="height-kind"><option value="above_ground">Height above ground</option><option value="roof_elevation">Absolute roof elevation</option></select></label></div>
+<p>Generic height fields need explicit units. Roof elevations require the same vertical datum as the LiDAR. Overture heights are optional and in meters. Missing heights use DSM−DTM; remaining gaps use a labeled display fallback.</p>
+</details><details class="setting-group"><summary>Optional aerial AI segmentation</summary><label class="check"><input id="segmentation-enabled" type="checkbox">Generate road and tree candidates</label><label>Segmentation Python executable<input id="segmentation-python" placeholder="Separate Python 3.11 or 3.12 environment"></label><label class="check"><input id="segment-trees" type="checkbox" checked>Tree canopy candidates</label><label class="check"><input id="segment-roads" type="checkbox" checked>Road surface candidates</label><p>Optional SAMGeo environment required. First run downloads weights; CPU is slower. Start with a small area. Candidates require review and do not alter source footprints or roads.</p></details>
+<details class="setting-group"><summary>Cache and processing limits</summary><label class="check"><input id="refresh-sid" type="checkbox">Refresh SID extent index</label><label class="check"><input id="refresh-lidar" type="checkbox">Refresh LiDAR filename index</label><p id="limits"></p></details></details>
+<details open><summary>Public context layers</summary><p>Select optional public layers for the next area. Downloads use the selected AOI and a seven-day cache.</p><div id="public-sources"></div><label class="check"><input id="refresh-public" type="checkbox">Refresh public source cache</label><p id="public-status">No public layers selected.</p><p>Layer visibility controls appear on the map and in the 3D scene after processing. Partial and historical sources retain their labels.</p></details><details open><summary>Map symbols</summary><p>Choose a symbol for each context category. Polygon and line layers retain their geometry; symbols apply to points. Choices also apply to the 3D scene.</p><div id="symbol-controls"></div></details><details id="analysis" hidden><summary>3 · Area analysis</summary><div id="metrics"></div><h3>Terrain and surface coverage</h3><button id="refresh-analysis">Update analyses for this completed area</button><p id="terrain-summary"></p><p id="coverage-summary"></p><details><summary>Quality indicators</summary><ul id="quality-indicators"></ul></details><h3>Building heights</h3><p id="buildings"></p><h3>Road / sidewalk elevation profiles</h3><select id="profile-select" aria-label="Choose elevation profile"></select><p class="profile-explanation">Elevation along the selected road line or sidewalk boundary: horizontal axis = distance; vertical axis = ground elevation. Grade is rise ÷ horizontal distance × 100. Selecting a profile zooms to its location.</p><label class="check"><input id="auto-profile-zoom" type="checkbox" checked>Auto zoom to selected profile</label><button id="zoom-profile" class="secondary">Zoom to profile</button><p id="profile-info"></p><div id="profile-chart"></div><h3>Downloads</h3><div id="downloads"><select id="download-select" aria-label="Choose output file"></select><a id="download-link" class="download-button" href="#" download>Download selected file</a></div><details><summary>Analysis methods and limits</summary><ul id="limitations"></ul></details></details>
+<details open><summary>Processing log</summary><pre id="log">Ready.</pre></details>
+</aside></main>
+<script src="vendor/leaflet/leaflet.js"></script><script src="vendor/leaflet-draw/leaflet.draw.js"></script><script src="app.js"></script><script src="/scene_options.js"></script>
+</body></html>

@@ -1,0 +1,5 @@
+#houston-scene-options { padding: 12px 18px; }
+#houston-scene-options details { margin-top: 8px; }
+#houston-scene-options details > label { display: inline-block; margin: 6px 12px 6px 0; }
+#houston-scene-options input[type=number] { width: 5rem; }
+#houston-scene-options [hidden], #flood-panel[hidden] { display: none !important; }
